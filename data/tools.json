@@ -6,5 +6,45 @@
     "status": "ready",
     "topic": "Graphing",
     "summary": "Practice finding intercepts, completing a T-table, and plotting a line from a standard-form equation."
+  },
+  {
+    "id": "linear-or-not",
+    "title": "Linear or Not",
+    "path": "tools/linear-or-not/",
+    "status": "ready",
+    "topic": "Algebra Review",
+    "summary": "Classify expressions as linear or nonlinear using math.js expression parsing."
+  },
+  {
+    "id": "solve-for-x",
+    "title": "Solve for x",
+    "path": "tools/solve-for-x/",
+    "status": "ready",
+    "topic": "Algebra Review",
+    "summary": "Practice solving one-variable linear equations with Nerdamer answer checking."
+  },
+  {
+    "id": "systems-of-equations",
+    "title": "Systems of Equations",
+    "path": "tools/systems-of-equations/",
+    "status": "ready",
+    "topic": "Algebra Review",
+    "summary": "Use elimination, back-substitution, and a graph hint to find the intersection of two linear equations."
+  },
+  {
+    "id": "inequality-shading",
+    "title": "Inequality Shading",
+    "path": "tools/inequality-shading/",
+    "status": "ready",
+    "topic": "Graphing",
+    "summary": "Practice origin testing and feasible-region shading with JSXGraph."
+  },
+  {
+    "id": "word-problem-formulation",
+    "title": "Word Problem Formulation",
+    "path": "tools/word-problem-formulation/",
+    "status": "ready",
+    "topic": "Formulation",
+    "summary": "Translate business scenarios into equations and solve with Nerdamer."
   }
 ]

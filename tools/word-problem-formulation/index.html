@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word Problem Formulation</title>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/all.min.js"></script>
+  <style>
+    :root { --ink:#172033; --muted:#5d6878; --page:#f4f7fb; --panel:#fff; --line:#d9e1ec; --accent:#2563eb; --accent-dark:#1d4ed8; --brand:#450084; --brand-gold:#cbb677; --good-bg:#ecfdf5; --bad-bg:#fef2f2; --hint-bg:#f5f3ff; }
+    * { box-sizing:border-box; } body { margin:0; background:linear-gradient(180deg, rgba(69,0,132,.08), transparent 220px), var(--page); color:var(--ink); font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { width:min(1080px, calc(100vw - 32px)); margin:0 auto; padding:24px 0 32px; } header { display:flex; justify-content:space-between; gap:16px; align-items:end; margin-bottom:16px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; margin-bottom:14px; color:var(--brand); font-weight:850; text-decoration:none; } .brand-mark { display:inline-grid; place-items:center; width:38px; height:38px; border:2px solid var(--brand-gold); border-radius:8px; background:var(--brand); color:#fff; font-size:.72rem; line-height:1.05; text-align:center; } .brand-text { display:grid; gap:2px; } .brand-course { font-size:.9rem; letter-spacing:.04em; text-transform:uppercase; } .brand-unit { color:var(--muted); font-size:.86rem; font-weight:700; }
+    h1 { margin:0 0 4px; font-size:clamp(1.7rem, 4vw, 2.65rem); line-height:1.05; letter-spacing:0; } p { margin:0; color:var(--muted); line-height:1.5; }
+    .panel { display:grid; grid-template-columns:minmax(320px, 1fr) minmax(300px, .9fr); gap:14px; padding:16px; border:1px solid var(--line); border-top:4px solid var(--brand); border-radius:8px; background:var(--panel); box-shadow:0 10px 28px rgba(23,32,51,.07); }
+    .card { display:grid; gap:12px; padding:14px; border:1px solid var(--line); border-radius:8px; background:#fbfdff; } .scenario { color:var(--ink); font-size:1.04rem; }
+    .answer-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; } label { display:grid; gap:6px; color:var(--muted); font-weight:750; } input { min-height:42px; border:1px solid #cbd5e1; border-radius:6px; padding:8px 10px; font:inherit; font-weight:750; text-align:center; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; } button { min-height:42px; border:0; border-radius:6px; padding:8px 12px; background:var(--accent); color:#fff; font:inherit; font-weight:800; cursor:pointer; } button:hover { background:var(--accent-dark); } button.secondary { border:1px solid var(--line); background:#e2e8f0; color:var(--ink); }
+    .feedback { min-height:70px; border:1px solid var(--line); border-radius:8px; padding:12px; background:#f8fafc; color:#334155; line-height:1.48; } .feedback.good { border-color:rgba(15,118,110,.28); background:var(--good-bg); color:#065f46; } .feedback.bad { border-color:rgba(220,38,38,.25); background:var(--bad-bg); color:#991b1b; } .feedback.hint { border-color:rgba(124,58,237,.22); background:var(--hint-bg); color:#4c1d95; }
+    .library-note { margin-top:12px; color:var(--muted); font-size:.86rem; font-weight:700; } @media (max-width:860px) { header, .panel { display:grid; grid-template-columns:1fr; align-items:start; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><a class="brand" href="../.." aria-label="Back to COB 291 Web Tools"><span class="brand-mark">COB<br>291</span><span class="brand-text"><span class="brand-course">COB 291</span><span class="brand-unit">JMU College of Business</span></span></a><h1>Word Problem Formulation</h1><p>Translate business-style stories into equations and solve for the unknowns.</p></div>
+      <button id="nextTop" type="button">New Scenario</button>
+    </header>
+    <section class="panel">
+      <div class="card">
+        <p class="scenario" id="scenario"></p>
+        <div class="answer-grid" id="inputs"></div>
+        <div class="actions"><button id="check" type="button">Check</button><button id="show" class="secondary" type="button">Show Setup</button><button id="next" class="secondary" type="button">Next</button></div>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </section>
+    <p class="library-note">Powered by Nerdamer system solving.</p>
+  </main>
+  <script>
+    const items = [
+      { text:"A Harrisonburg bakery sells cupcakes and cookies. Cupcakes earn $2 each and cookies earn $1.50 each. The bakery sells 155 total items for $250 profit. How many of each were sold?", labels:["Cupcakes", "Cookies"], equations:["c+k=155", "2*c+1.5*k=250"], keys:["c", "k"], setup:"Let c = cupcakes and k = cookies. c + k = 155 and 2c + 1.5k = 250." },
+      { text:"You need an average of at least 78 on five quizzes. Your first four scores are 72, 75, 77, and 84. What minimum score do you need on quiz 5?", labels:["Quiz 5 minimum"], equations:["q+72+75+77+84=5*78"], keys:["q"], setup:"Five quizzes need 390 total points. The first four sum to 308." },
+      { text:"A rancher mixes oats and cornmeal. Oats provide 4g protein and 18g carbs per ounce. Cornmeal provides 3g protein and 24g carbs per ounce. The mixture needs 200g protein and 1,320g carbs. How many ounces of each?", labels:["Oats", "Cornmeal"], equations:["4*o+3*m=200", "18*o+24*m=1320"], keys:["o", "m"], setup:"Let o = oats and m = cornmeal. 4o + 3m = 200 and 18o + 24m = 1320." }
+    ];
+    let index = 0; const feedback = document.getElementById("feedback");
+    function fmt(value) { return Number.isInteger(value) ? String(value) : Number(value).toFixed(2).replace(/\.?0+$/, ""); }
+    function approx(value, expected) { return Math.abs(Number(value) - expected) < .02; }
+    function setFeedback(message, kind = "") { feedback.className = `feedback ${kind}`.trim(); feedback.textContent = message; }
+    function answers(item) {
+      if (item.keys.length === 1) return [Number(nerdamer.solveEquations(item.equations[0], item.keys[0])[0])];
+      const solved = Object.fromEntries(nerdamer.solveEquations(item.equations).map(([name, value]) => [name, Number(value)]));
+      return item.keys.map((key) => solved[key]);
+    }
+    function load() {
+      const item = items[index]; document.getElementById("scenario").textContent = item.text;
+      const wrap = document.getElementById("inputs"); wrap.innerHTML = "";
+      item.labels.forEach((label, i) => {
+        const cell = document.createElement("label"); cell.textContent = label;
+        const input = document.createElement("input"); input.type = "number"; input.step = "0.01"; input.autocomplete = "off"; input.dataset.index = String(i);
+        cell.appendChild(input); wrap.appendChild(cell);
+      });
+      setFeedback("Name the unknowns first. Then translate totals, profit, averages, or nutrition targets into equations.");
+    }
+    function next() { index = (index + 1) % items.length; load(); }
+    document.getElementById("check").addEventListener("click", () => {
+      const item = items[index]; const solution = answers(item); const values = [...document.querySelectorAll("#inputs input")];
+      if (values.some((input) => input.value === "")) { setFeedback("Enter each requested value first.", "hint"); return; }
+      const correct = values.every((input, i) => approx(input.value, solution[i]));
+      setFeedback(`${correct ? "Correct." : "Not quite."} ${item.setup} Solution: ${solution.map(fmt).join(", ")}.`, correct ? "good" : "bad");
+    });
+    document.getElementById("show").addEventListener("click", () => { const item = items[index]; setFeedback(`${item.setup} Solution: ${answers(item).map(fmt).join(", ")}.`, "hint"); });
+    document.getElementById("next").addEventListener("click", next);
+    document.getElementById("nextTop").addEventListener("click", next);
+    if (window.nerdamer) load(); else setFeedback("This tool needs Nerdamer to load from the CDN.", "bad");
+  </script>
+</body>
+</html>

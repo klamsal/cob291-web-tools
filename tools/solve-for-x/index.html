@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solve for x</title>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/all.min.js"></script>
+  <style>
+    :root { --ink:#172033; --muted:#5d6878; --page:#f4f7fb; --panel:#fff; --line:#d9e1ec; --accent:#2563eb; --accent-dark:#1d4ed8; --brand:#450084; --brand-gold:#cbb677; --good-bg:#ecfdf5; --bad-bg:#fef2f2; --hint-bg:#f5f3ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:linear-gradient(180deg, rgba(69,0,132,.08), transparent 220px), var(--page); color:var(--ink); font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { width:min(980px, calc(100vw - 32px)); margin:0 auto; padding:24px 0 32px; }
+    header { display:flex; justify-content:space-between; gap:16px; align-items:end; margin-bottom:16px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; margin-bottom:14px; color:var(--brand); font-weight:850; text-decoration:none; }
+    .brand-mark { display:inline-grid; place-items:center; width:38px; height:38px; border:2px solid var(--brand-gold); border-radius:8px; background:var(--brand); color:#fff; font-size:.72rem; line-height:1.05; text-align:center; }
+    .brand-text { display:grid; gap:2px; } .brand-course { font-size:.9rem; letter-spacing:.04em; text-transform:uppercase; } .brand-unit { color:var(--muted); font-size:.86rem; font-weight:700; }
+    h1 { margin:0 0 4px; font-size:clamp(1.7rem, 4vw, 2.65rem); line-height:1.05; letter-spacing:0; } p { margin:0; color:var(--muted); line-height:1.5; }
+    .panel { display:grid; grid-template-columns:minmax(260px, .95fr) minmax(300px, 1.05fr); gap:14px; padding:16px; border:1px solid var(--line); border-top:4px solid var(--brand); border-radius:8px; background:var(--panel); box-shadow:0 10px 28px rgba(23,32,51,.07); }
+    .card { display:grid; gap:12px; padding:14px; border:1px solid var(--line); border-radius:8px; background:#fbfdff; }
+    .expression { padding:18px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; color:var(--accent-dark); font-size:clamp(1.35rem, 4vw, 2.1rem); font-weight:850; text-align:center; }
+    .actions, label { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    label { min-height:42px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; font-weight:750; }
+    input { width:120px; min-height:42px; border:1px solid #cbd5e1; border-radius:6px; padding:8px 10px; font:inherit; font-weight:750; text-align:center; }
+    button { min-height:42px; border:0; border-radius:6px; padding:8px 12px; background:var(--accent); color:#fff; font:inherit; font-weight:800; cursor:pointer; } button:hover { background:var(--accent-dark); } button.secondary { border:1px solid var(--line); background:#e2e8f0; color:var(--ink); }
+    .steps { display:grid; gap:10px; }
+    .step { display:grid; gap:8px; padding:12px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+    .step h2 { margin:0; font-size:1rem; letter-spacing:0; }
+    .paper-line { position:relative; min-height:104px; padding:20px 10px; overflow:hidden; }
+    .paper-equation { display:flex; justify-content:center; gap:14px; align-items:center; color:var(--ink); font-size:1.28rem; font-weight:900; line-height:1.35; }
+    .paper-term { min-width:54px; text-align:center; }
+    .circled-term { border:2px solid currentColor; border-radius:999px; padding:4px 10px; }
+    .x-term-move { color:#2563eb; }
+    .constant-term-move { color:#0f766e; }
+    .direction-note { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px; color:var(--muted); font-size:.92rem; font-weight:850; }
+    .direction-pill { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:999px; background:#fff; border:1px solid var(--line); }
+    .direction-x { color:#1d4ed8; }
+    .direction-constant { color:#0f766e; }
+    .step-line { display:flex; gap:8px; flex-wrap:wrap; align-items:center; color:var(--muted); font-weight:750; }
+    .step-line strong { color:var(--ink); font-size:1.05rem; }
+    .mini { width:88px; }
+    .feedback { min-height:70px; border:1px solid var(--line); border-radius:8px; padding:12px; background:#f8fafc; color:#334155; line-height:1.48; }
+    .feedback.good { border-color:rgba(15,118,110,.28); background:var(--good-bg); color:#065f46; } .feedback.bad { border-color:rgba(220,38,38,.25); background:var(--bad-bg); color:#991b1b; } .feedback.hint { border-color:rgba(124,58,237,.22); background:var(--hint-bg); color:#4c1d95; }
+    .library-note { margin-top:12px; color:var(--muted); font-size:.86rem; font-weight:700; }
+    @media (max-width:800px) { header, .panel { display:grid; grid-template-columns:1fr; align-items:start; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><a class="brand" href="../.." aria-label="Back to COB 291 Web Tools"><span class="brand-mark">COB<br>291</span><span class="brand-text"><span class="brand-course">COB 291</span><span class="brand-unit">JMU College of Business</span></span></a><h1>Solve for x</h1><p>Practice isolating x in linear equations.</p></div>
+      <button id="nextTop" type="button">New Equation</button>
+    </header>
+    <section class="panel">
+      <div class="card">
+        <div class="expression" id="equation"></div>
+        <div class="steps" aria-label="Solve equation steps">
+          <section class="step">
+            <h2>1. Collect like terms</h2>
+            <div class="paper-line" id="collectLine"></div>
+            <div class="step-line"><input id="xCoef" class="mini" type="number" step="0.01" autocomplete="off"> <strong>x</strong> = <input id="constant" class="mini" type="number" step="0.01" autocomplete="off"></div>
+          </section>
+          <section class="step">
+            <h2>2. Divide to isolate x</h2>
+            <div class="step-line"><span id="xCoefPreview">?</span><strong>x</strong> = <span id="constantPreview">?</span></div>
+            <label>x = <input id="answer" type="number" step="0.01" autocomplete="off"></label>
+          </section>
+        </div>
+        <div class="actions"><button id="check" type="button">Check Steps</button><button id="show" class="secondary" type="button">Show Steps</button><button id="next" class="secondary" type="button">Next</button></div>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </section>
+    <p class="library-note">Solving for x means collecting x terms, collecting constants, then dividing by the coefficient of x.</p>
+  </main>
+  <script>
+    const items = [
+      { raw:"3*x+2=x-3", display:"3x + 2 = x - 3", a:3, b:2, c:1, d:-3 },
+      { raw:"4*x+1=(1/7)*x+6", display:"4x + 1 = (1/7)x + 6", a:4, b:1, c:1 / 7, d:6 },
+      { raw:"5*x-8=2*x+7", display:"5x - 8 = 2x + 7", a:5, b:-8, c:2, d:7 },
+      { raw:"-2*x+9=3*x-11", display:"-2x + 9 = 3x - 11", a:-2, b:9, c:3, d:-11 },
+      { raw:"6*x+4=2*x+20", display:"6x + 4 = 2x + 20", a:6, b:4, c:2, d:20 }
+    ];
+    let index = 0;
+    const equation = document.getElementById("equation");
+    const xCoef = document.getElementById("xCoef");
+    const constant = document.getElementById("constant");
+    const answer = document.getElementById("answer");
+    const xCoefPreview = document.getElementById("xCoefPreview");
+    const constantPreview = document.getElementById("constantPreview");
+    const collectLine = document.getElementById("collectLine");
+    const feedback = document.getElementById("feedback");
+    function fmt(value) { return Number.isInteger(value) ? String(value) : Number(value).toFixed(2).replace(/\.?0+$/, ""); }
+    function approx(value, expected) { return Math.abs(Number(value) - expected) < .02; }
+    function solve(item) { return Number(nerdamer.solveEquations(item.raw, "x")[0]); }
+    function setFeedback(message, kind = "") { feedback.className = `feedback ${kind}`.trim(); feedback.textContent = message; }
+    function expectedParts(item) {
+      return {
+        xCoefficient: item.a - item.c,
+        constantValue: item.d - item.b,
+        solution: solve(item)
+      };
+    }
+    function xTerm(coef) {
+      if (coef === 1) return "x";
+      if (coef === -1) return "-x";
+      return `${fmt(coef)}x`;
+    }
+    function signedConstant(value) {
+      if (value === 0) return "+ 0";
+      return value > 0 ? `+ ${fmt(value)}` : `- ${fmt(Math.abs(value))}`;
+    }
+    function moveOperation(value, variable = "") {
+      const moved = -value;
+      if (variable === "x") {
+        if (moved === 1) return "+ x";
+        if (moved === -1) return "- x";
+        return moved > 0 ? `+ ${fmt(moved)}x` : `- ${fmt(Math.abs(moved))}x`;
+      }
+      return moved > 0 ? `+ ${fmt(moved)}` : `- ${fmt(Math.abs(moved))}`;
+    }
+    function renderMoveLines() {
+      const item = items[index];
+      collectLine.innerHTML = `
+        <div class="paper-equation">
+          <span class="paper-term">${xTerm(item.a)}</span>
+          <span class="paper-term constant-term-move circled-term">${signedConstant(item.b)}</span>
+          <span>=</span>
+          <span class="paper-term x-term-move circled-term">${xTerm(item.c)}</span>
+          <span class="paper-term">${signedConstant(item.d)}</span>
+        </div>
+        <div class="direction-note">
+          <span class="direction-pill direction-x">${moveOperation(item.c, "x")} moves left</span>
+          <span class="direction-pill direction-constant">${moveOperation(item.b)} moves right</span>
+        </div>
+      `;
+    }
+    function updatePreviews() {
+      xCoefPreview.textContent = xCoef.value === "" ? "?" : `${fmt(Number(xCoef.value))}`;
+      constantPreview.textContent = constant.value === "" ? "?" : `${fmt(Number(constant.value))}`;
+    }
+    function load() {
+      equation.textContent = items[index].display;
+      xCoef.value = "";
+      constant.value = "";
+      answer.value = "";
+      updatePreviews();
+      renderMoveLines();
+      setFeedback("Collect like terms in one move: send the x term to the x side and the constant to the number side. Then divide by the coefficient of x.");
+    }
+    function next() { index = (index + 1) % items.length; load(); }
+    xCoef.addEventListener("input", updatePreviews);
+    constant.addEventListener("input", updatePreviews);
+    document.getElementById("check").addEventListener("click", () => {
+      const parts = expectedParts(items[index]);
+      if (xCoef.value === "" || constant.value === "" || answer.value === "") {
+        setFeedback("Fill in the collected equation and the final x value first.", "hint");
+        return;
+      }
+      const firstCorrect = approx(xCoef.value, parts.xCoefficient);
+      const secondCorrect = approx(constant.value, parts.constantValue);
+      const thirdCorrect = approx(answer.value, parts.solution);
+      if (firstCorrect && secondCorrect && thirdCorrect) {
+        setFeedback(`Correct. ${fmt(parts.xCoefficient)}x = ${fmt(parts.constantValue)}, so x = ${fmt(parts.solution)}.`, "good");
+        return;
+      }
+      const messages = [];
+      if (!firstCorrect) messages.push(`The x side should be ${fmt(parts.xCoefficient)}x.`);
+      if (!secondCorrect) messages.push(`The number side should be ${fmt(parts.constantValue)}.`);
+      if (!thirdCorrect) messages.push(`After dividing, x should be ${fmt(parts.solution)}.`);
+      setFeedback(`Not quite. ${messages.join(" ")}`, "bad");
+    });
+    document.getElementById("show").addEventListener("click", () => {
+      const parts = expectedParts(items[index]);
+      xCoef.value = fmt(parts.xCoefficient);
+      constant.value = fmt(parts.constantValue);
+      answer.value = fmt(parts.solution);
+      updatePreviews();
+      setFeedback(`Collect like terms: ${fmt(parts.xCoefficient)}x = ${fmt(parts.constantValue)}. Divide by ${fmt(parts.xCoefficient)} to get x = ${fmt(parts.solution)}.`, "hint");
+    });
+    document.getElementById("next").addEventListener("click", next);
+    document.getElementById("nextTop").addEventListener("click", next);
+    if (window.nerdamer) load(); else setFeedback("This tool needs Nerdamer to load from the CDN.", "bad");
+  </script>
+</body>
+</html>
