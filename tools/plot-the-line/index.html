@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plot the Line</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #5d6878;
+      --page: #f4f7fb;
+      --panel: #ffffff;
+      --line: #d9e1ec;
+      --grid: #e8edf4;
+      --axis: #1f2937;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --good: #0f766e;
+      --good-bg: #ecfdf5;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --hint: #7c3aed;
+      --hint-bg: #f5f3ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 24px 0 32px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.7rem, 4vw, 2.65rem);
+      letter-spacing: 0;
+      line-height: 1.05;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(23, 32, 51, 0.07);
+    }
+
+    .work {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .equation-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .equation {
+      font-size: clamp(1.45rem, 4vw, 2rem);
+      font-weight: 850;
+      color: var(--accent-dark);
+    }
+
+    .step-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfdff;
+      display: grid;
+      gap: 10px;
+    }
+
+    .step-card h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .t-table-wrap {
+      display: grid;
+      gap: 6px;
+    }
+
+    .t-table-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 750;
+    }
+
+    .t-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: #fffef8;
+      border: 2px solid #334155;
+      box-shadow: inset 0 -1px 0 rgba(51, 65, 85, 0.08);
+    }
+
+    .t-table th,
+    .t-table td {
+      height: 60px;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .t-table th {
+      height: 48px;
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 1.25rem;
+      font-weight: 900;
+      border-bottom: 4px solid #334155;
+    }
+
+    .t-table td + td,
+    .t-table th + th {
+      border-left: 4px solid #334155;
+    }
+
+    .t-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .fixed-value {
+      display: inline-grid;
+      place-items: center;
+      min-height: 42px;
+      width: 100%;
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 850;
+      font-size: 1.2rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #cbd5e1;
+      border-radius: 0;
+      padding: 8px 10px;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 750;
+      text-align: center;
+      background: white;
+    }
+
+    input[type="number"]:focus {
+      outline: 3px solid rgba(37, 99, 235, 0.18);
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      min-height: 42px;
+      border: 0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    button:hover {
+      background: var(--accent-dark);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.secondary {
+      background: #e2e8f0;
+      color: var(--ink);
+    }
+
+    button.secondary:hover {
+      background: #cbd5e1;
+    }
+
+    button.ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    button.ghost:hover {
+      background: #f8fafc;
+    }
+
+    .graph-shell {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: min(62vh, 590px);
+      min-height: 430px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      cursor: crosshair;
+    }
+
+    .graph-toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .point-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-weight: 700;
+      min-height: 28px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .feedback {
+      min-height: 72px;
+      border-radius: 8px;
+      padding: 12px;
+      line-height: 1.48;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+    }
+
+    .feedback.good {
+      border-color: rgba(15, 118, 110, 0.28);
+      background: var(--good-bg);
+      color: #065f46;
+    }
+
+    .feedback.bad {
+      border-color: rgba(220, 38, 38, 0.25);
+      background: var(--bad-bg);
+      color: #991b1b;
+    }
+
+    .feedback.hint {
+      border-color: rgba(124, 58, 237, 0.22);
+      background: var(--hint-bg);
+      color: #4c1d95;
+    }
+
+    .help {
+      display: none;
+      border-left: 4px solid var(--hint);
+      background: var(--hint-bg);
+      color: #4c1d95;
+      border-radius: 6px;
+      padding: 12px;
+      line-height: 1.45;
+      font-weight: 650;
+    }
+
+    .help.show {
+      display: block;
+    }
+
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .status {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fbfdff;
+    }
+
+    .status span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 750;
+      margin-bottom: 2px;
+    }
+
+    .status strong {
+      display: block;
+      min-height: 24px;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        display: grid;
+        align-items: start;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      canvas {
+        height: 430px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      main {
+        width: min(100vw - 20px, 1180px);
+        padding-top: 16px;
+      }
+
+      .actions,
+      .graph-toolbar,
+      .status-row {
+        grid-template-columns: 1fr;
+      }
+
+      input[type="number"] {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Plot the Line</h1>
+        <p>Find the intercepts, place the two points, then let the line appear.</p>
+      </div>
+      <button id="newProblem" type="button">New Problem</button>
+    </header>
+
+    <section class="layout" aria-label="Line plotting practice">
+      <aside class="panel work">
+        <section class="equation-box" aria-label="Current equation">
+          <span class="eyebrow">Equation</span>
+          <div class="equation" id="equationText">2x + 3y = 12</div>
+        </section>
+
+        <section class="step-card" aria-label="Intercept table">
+          <h2>1. Complete the T-table</h2>
+          <div class="t-table-wrap">
+            <div class="t-table-label">Use two rows to find two points.</div>
+            <table class="t-table" aria-label="Intercept T-table">
+              <thead>
+                <tr>
+                  <th scope="col">x</th>
+                  <th scope="col">y</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="fixed-value">0</span></td>
+                  <td><input id="yIntercept" aria-label="y value when x equals zero" type="number" inputmode="decimal" autocomplete="off"></td>
+                </tr>
+                <tr>
+                  <td><input id="xIntercept" aria-label="x value when y equals zero" type="number" inputmode="decimal" autocomplete="off"></td>
+                  <td><span class="fixed-value">0</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="actions">
+            <button id="checkTable" type="button">Check Table</button>
+            <button id="showStep" class="secondary" type="button">Show Step</button>
+          </div>
+          <div id="help" class="help" aria-live="polite"></div>
+        </section>
+
+        <section class="step-card" aria-label="Graph task">
+          <h2>2. Click the graph to place the intercepts</h2>
+          <p id="graphInstruction">Complete the T-table first. Then plot the two table rows as points.</p>
+          <div class="status-row">
+            <div class="status">
+              <span>x-intercept</span>
+              <strong id="xStatus">Not placed</strong>
+            </div>
+            <div class="status">
+              <span>y-intercept</span>
+              <strong id="yStatus">Not placed</strong>
+            </div>
+          </div>
+        </section>
+
+        <div id="feedback" class="feedback" aria-live="polite">
+          Start by setting one variable to zero. The table is the bridge between the equation and the graph.
+        </div>
+      </aside>
+
+      <section class="panel graph-shell" aria-label="Coordinate graph">
+        <canvas id="graph" width="920" height="640"></canvas>
+        <div class="graph-toolbar">
+          <div class="point-list" id="pointList">Selected points will appear here.</div>
+          <button id="undoPoint" class="ghost" type="button">Undo Point</button>
+          <button id="resetGraph" class="secondary" type="button">Reset Graph</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("graph");
+    const ctx = canvas.getContext("2d");
+    const equationText = document.getElementById("equationText");
+    const yInput = document.getElementById("yIntercept");
+    const xInput = document.getElementById("xIntercept");
+    const feedback = document.getElementById("feedback");
+    const help = document.getElementById("help");
+    const pointList = document.getElementById("pointList");
+    const xStatus = document.getElementById("xStatus");
+    const yStatus = document.getElementById("yStatus");
+    const graphInstruction = document.getElementById("graphInstruction");
+
+    const problems = [
+      { A: 2, B: 3, C: 12 },
+      { A: 4, B: 2, C: 16 },
+      { A: 3, B: 1, C: 9 },
+      { A: 1, B: 4, C: 8 },
+      { A: 5, B: 2, C: 20 },
+      { A: 2, B: 5, C: 20 },
+      { A: 6, B: 3, C: 18 },
+      { A: 3, B: 4, C: 24 },
+      { A: 2, B: 1, C: 10 },
+      { A: 1, B: 2, C: 14 }
+    ];
+
+    let current = problems[0];
+    let selected = [];
+    let tableSolved = false;
+    let tableAttempts = 0;
+    let lastProblemIndex = -1;
+
+    function intercepts() {
+      return {
+        x: current.C / current.A,
+        y: current.C / current.B
+      };
+    }
+
+    function fmt(value) {
+      return Number.isInteger(value) ? String(value) : value.toFixed(2);
+    }
+
+    function equation() {
+      const leftA = current.A === 1 ? "x" : `${current.A}x`;
+      const leftB = current.B === 1 ? "y" : `${current.B}y`;
+      return `${leftA} + ${leftB} = ${current.C}`;
+    }
+
+    function graphConfig() {
+      const ints = intercepts();
+      const max = Math.max(10, Math.ceil(Math.max(ints.x, ints.y) + 2));
+      const pad = 58;
+      const w = canvas.width;
+      const h = canvas.height;
+      const plotW = w - pad - 28;
+      const plotH = h - pad - 28;
+      return {
+        max,
+        pad,
+        w,
+        h,
+        sx: (x) => pad + (x / max) * plotW,
+        sy: (y) => h - pad - (y / max) * plotH,
+        gx: (px) => ((px - pad) / plotW) * max,
+        gy: (py) => ((h - pad - py) / plotH) * max
+      };
+    }
+
+    function setFeedback(message, kind = "") {
+      feedback.className = `feedback ${kind}`.trim();
+      feedback.innerHTML = message;
+    }
+
+    function resetProblem(index = null) {
+      let nextIndex = index;
+      if (nextIndex === null) {
+        do {
+          nextIndex = Math.floor(Math.random() * problems.length);
+        } while (nextIndex === lastProblemIndex && problems.length > 1);
+      }
+      lastProblemIndex = nextIndex;
+      current = problems[nextIndex];
+      selected = [];
+      tableSolved = false;
+      tableAttempts = 0;
+      yInput.value = "";
+      xInput.value = "";
+      help.className = "help";
+      help.textContent = "";
+      equationText.textContent = equation();
+      graphInstruction.textContent = "Complete the T-table first. Then plot the two table rows as points.";
+      setFeedback("Start by setting one variable to zero. The table is the bridge between the equation and the graph.");
+      updateStatus();
+      draw();
+      yInput.focus();
+    }
+
+    function showStep() {
+      const ints = intercepts();
+      help.className = "help show";
+      help.innerHTML = `
+        <strong>Y-intercept:</strong> set x = 0, so ${current.A}(0) + ${current.B}y = ${current.C}. That gives y = ${fmt(ints.y)}.<br>
+        <strong>X-intercept:</strong> set y = 0, so ${current.A}x + ${current.B}(0) = ${current.C}. That gives x = ${fmt(ints.x)}.
+      `;
+    }
+
+    function checkTable() {
+      const ints = intercepts();
+      const yAnswer = Number(yInput.value);
+      const xAnswer = Number(xInput.value);
+      const yOk = Math.abs(yAnswer - ints.y) < 0.001;
+      const xOk = Math.abs(xAnswer - ints.x) < 0.001;
+      tableAttempts += 1;
+
+      if (yOk && xOk) {
+        tableSolved = true;
+        graphInstruction.textContent = "Now plot the two ordered pairs from your T-table on the graph.";
+        setFeedback("Correct. Those two intercepts are enough to locate the entire line.", "good");
+        draw();
+        return;
+      }
+
+      const messages = [];
+      if (!yOk) {
+        messages.push(`For the y-intercept, set x = 0. Then ${current.B}y = ${current.C}, so y = ${fmt(ints.y)}.`);
+      }
+      if (!xOk) {
+        messages.push(`For the x-intercept, set y = 0. Then ${current.A}x = ${current.C}, so x = ${fmt(ints.x)}.`);
+      }
+      setFeedback(messages.join("<br>"), "bad");
+
+      if (tableAttempts >= 2) {
+        showStep();
+      }
+    }
+
+    function updateStatus() {
+      const ints = intercepts();
+      const hasX = selected.some((p) => p.kind === "x");
+      const hasY = selected.some((p) => p.kind === "y");
+      xStatus.textContent = hasX ? `Placed (${fmt(ints.x)}, 0)` : "Not placed";
+      yStatus.textContent = hasY ? `Placed (0, ${fmt(ints.y)})` : "Not placed";
+
+      if (selected.length === 0) {
+        pointList.textContent = "Selected points will appear here.";
+      } else {
+        pointList.innerHTML = selected.map((p) => `<span class="pill">(${fmt(p.x)}, ${fmt(p.y)})</span>`).join("");
+      }
+    }
+
+    function classifyPoint(x, y) {
+      const ints = intercepts();
+      if (Math.abs(x - ints.x) < 0.001 && y === 0) return "x";
+      if (x === 0 && Math.abs(y - ints.y) < 0.001) return "y";
+      return "";
+    }
+
+    function explainPoint(x, y) {
+      const ints = intercepts();
+      if (x === 0 && y !== ints.y) {
+        return `That point is on the y-axis, but the y-intercept should be ${fmt(ints.y)}.`;
+      }
+      if (y === 0 && x !== ints.x) {
+        return `That point is on the x-axis, but the x-intercept should be ${fmt(ints.x)}.`;
+      }
+      if (x !== 0 && y !== 0) {
+        return "Intercepts sit on the axes. One coordinate should be zero.";
+      }
+      return `Place (${fmt(ints.x)}, 0) and (0, ${fmt(ints.y)}).`;
+    }
+
+    function handleCanvasClick(event) {
+      if (!tableSolved) {
+        setFeedback("Complete the T-table first. Then the graphing step will unlock.", "hint");
+        return;
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const cfg = graphConfig();
+      const rawX = cfg.gx((event.clientX - rect.left) * (canvas.width / rect.width));
+      const rawY = cfg.gy((event.clientY - rect.top) * (canvas.height / rect.height));
+      const x = Math.round(rawX);
+      const y = Math.round(rawY);
+
+      if (x < 0 || y < 0 || x > cfg.max || y > cfg.max) return;
+
+      const kind = classifyPoint(x, y);
+      if (!kind) {
+        selected.push({ x, y, kind: "bad" });
+        setFeedback(explainPoint(x, y), "bad");
+        updateStatus();
+        draw();
+        return;
+      }
+
+      if (selected.some((p) => p.kind === kind)) {
+        setFeedback("That intercept is already placed. Add the other one.", "hint");
+        return;
+      }
+
+      selected.push({ x, y, kind });
+      const hasX = selected.some((p) => p.kind === "x");
+      const hasY = selected.some((p) => p.kind === "y");
+
+      if (hasX && hasY) {
+        setFeedback("Both intercepts are correct. The line through those two points is the graph of the equation.", "good");
+      } else {
+        setFeedback("Good point. Now place the other intercept.", "good");
+      }
+      updateStatus();
+      draw();
+    }
+
+    function drawGrid(cfg) {
+      ctx.clearRect(0, 0, cfg.w, cfg.h);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, cfg.w, cfg.h);
+
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--grid").trim();
+      ctx.lineWidth = 1;
+      ctx.font = "14px system-ui";
+      ctx.fillStyle = "#64748b";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let i = 0; i <= cfg.max; i += 1) {
+        ctx.beginPath();
+        ctx.moveTo(cfg.sx(i), cfg.sy(0));
+        ctx.lineTo(cfg.sx(i), cfg.sy(cfg.max));
+        ctx.moveTo(cfg.sx(0), cfg.sy(i));
+        ctx.lineTo(cfg.sx(cfg.max), cfg.sy(i));
+        ctx.stroke();
+
+        if (i % 2 === 0 || i === cfg.max) {
+          ctx.fillText(i, cfg.sx(i), cfg.h - 24);
+          if (i > 0) ctx.fillText(i, 25, cfg.sy(i));
+        }
+      }
+
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--axis").trim();
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cfg.sx(0), cfg.sy(0));
+      ctx.lineTo(cfg.sx(cfg.max), cfg.sy(0));
+      ctx.moveTo(cfg.sx(0), cfg.sy(0));
+      ctx.lineTo(cfg.sx(0), cfg.sy(cfg.max));
+      ctx.stroke();
+
+      ctx.fillStyle = "#1f2937";
+      ctx.font = "bold 16px system-ui";
+      ctx.fillText("x", cfg.sx(cfg.max) + 14, cfg.sy(0));
+      ctx.fillText("y", cfg.sx(0), cfg.sy(cfg.max) - 18);
+    }
+
+    function drawPoint(cfg, point) {
+      const color = point.kind === "bad" ? "#dc2626" : "#0f766e";
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(cfg.sx(point.x), cfg.sy(point.y), 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function drawSolvedLine(cfg) {
+      const hasX = selected.some((p) => p.kind === "x");
+      const hasY = selected.some((p) => p.kind === "y");
+      if (!hasX || !hasY) return;
+
+      const ints = intercepts();
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cfg.sx(0), cfg.sy(ints.y));
+      ctx.lineTo(cfg.sx(ints.x), cfg.sy(0));
+      ctx.stroke();
+    }
+
+    function draw() {
+      const cfg = graphConfig();
+      drawGrid(cfg);
+      drawSolvedLine(cfg);
+      selected.forEach((point) => drawPoint(cfg, point));
+    }
+
+    function undoPoint() {
+      selected.pop();
+      updateStatus();
+      draw();
+      setFeedback(selected.length ? "Last point removed." : "Graph cleared. Place the intercepts when ready.", "hint");
+    }
+
+    function resetGraph() {
+      selected = [];
+      updateStatus();
+      draw();
+      setFeedback(tableSolved ? "Graph cleared. Plot the two table rows again." : "Graph cleared. Complete the T-table first.", "hint");
+    }
+
+    document.getElementById("checkTable").addEventListener("click", checkTable);
+    document.getElementById("showStep").addEventListener("click", showStep);
+    document.getElementById("newProblem").addEventListener("click", () => resetProblem());
+    document.getElementById("undoPoint").addEventListener("click", undoPoint);
+    document.getElementById("resetGraph").addEventListener("click", resetGraph);
+    canvas.addEventListener("click", handleCanvasClick);
+    window.addEventListener("resize", draw);
+
+    [yInput, xInput].forEach((input) => {
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") checkTable();
+      });
+    });
+
+    resetProblem(0);
+  </script>
+</body>
+</html>
