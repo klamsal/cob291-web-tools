@@ -57,7 +57,7 @@
       const item = items[index];
       if (board) JXG.JSXGraph.freeBoard(board);
       board = JXG.JSXGraph.initBoard("board", { boundingbox:[-8,8,8,-8], axis:true, showNavigation:false, showCopyright:false });
-      const line = board.create("line", [-item.c, item.a, item.b], { strokeColor:"#1d4ed8", strokeWidth:3, fixed:true, highlight:false });
+      const line = board.create("line", [item.a, item.b, -item.c], { strokeColor:"#1d4ed8", strokeWidth:3, fixed:true, highlight:false });
       if (showShade) board.create("inequality", [line], { inverse:item.sign === ">=", fillColor:"#450084", fillOpacity:.16, fixed:true, highlight:false });
     }
     function load() {
