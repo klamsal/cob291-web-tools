@@ -45,20 +45,46 @@
   </main>
   <script>
     const items = [
-      { a:2, b:-1, c:4, sign:">=", text:"2x - y >= 4", origin:"infeasible", shade:"below" },
-      { a:2, b:-1, c:4, sign:"<=", text:"2x - y <= 4", origin:"feasible", shade:"above" },
-      { a:2, b:-1, c:0, sign:">=", text:"2x - y >= 0", origin:"feasible", shade:"below" },
-      { a:1, b:1, c:6, sign:"<=", text:"x + y <= 6", origin:"feasible", shade:"below" }
+      { a:2, b:-1, c:4, sign:">=", text:"2x - y >= 4" },
+      { a:2, b:-1, c:4, sign:"<=", text:"2x - y <= 4" },
+      { a:2, b:-1, c:0, sign:">=", text:"2x - y >= 0" },
+      { a:1, b:1, c:6, sign:"<=", text:"x + y <= 6" }
     ];
     let index = 0; let board = null; const feedback = document.getElementById("feedback");
     function setFeedback(message, kind = "") { feedback.className = `feedback ${kind}`.trim(); feedback.textContent = message; }
+    function satisfies(item, x, y) {
+      const value = item.a * x + item.b * y;
+      return item.sign === ">=" ? value >= item.c - 1e-9 : value <= item.c + 1e-9;
+    }
+    function originStatus(item) { return satisfies(item, 0, 0) ? "feasible" : "infeasible"; }
+    function shadeDirection(item) {
+      const boundaryAtZero = item.c / item.b;
+      return satisfies(item, 0, boundaryAtZero + 1) ? "above" : "below";
+    }
+    function boundaryY(item, x) { return (item.c - item.a * x) / item.b; }
     function draw(showShade) {
       if (!window.JXG) return;
       const item = items[index];
       if (board) JXG.JSXGraph.freeBoard(board);
-      board = JXG.JSXGraph.initBoard("board", { boundingbox:[-8,8,8,-8], axis:true, showNavigation:false, showCopyright:false });
-      const line = board.create("line", [item.a, item.b, -item.c], { strokeColor:"#1d4ed8", strokeWidth:3, fixed:true, highlight:false });
-      if (showShade) board.create("inequality", [line], { inverse:item.sign === ">=", fillColor:"#450084", fillOpacity:.16, fixed:true, highlight:false });
+      const bounds = { left:-8, top:8, right:8, bottom:-8 };
+      board = JXG.JSXGraph.initBoard("board", { boundingbox:[bounds.left,bounds.top,bounds.right,bounds.bottom], axis:true, showNavigation:false, showCopyright:false });
+      const line = board.create("functiongraph", [(x) => boundaryY(item, x), bounds.left, bounds.right], { strokeColor:"#1d4ed8", strokeWidth:3, fixed:true, highlight:false });
+      if (showShade && Math.abs(item.b) > 1e-9) {
+        const leftY = boundaryY(item, bounds.left);
+        const rightY = boundaryY(item, bounds.right);
+        const points = shadeDirection(item) === "above"
+          ? [[bounds.left, bounds.top], [bounds.right, bounds.top], [bounds.right, rightY], [bounds.left, leftY]]
+          : [[bounds.left, bounds.bottom], [bounds.right, bounds.bottom], [bounds.right, rightY], [bounds.left, leftY]];
+        const vertices = points.map((point) => board.create("point", point, { visible:false, fixed:true }));
+        board.create("polygon", vertices, {
+          borders:{ visible:false },
+          fillColor:"#450084",
+          fillOpacity:.16,
+          fixed:true,
+          highlight:false
+        });
+        line.setAttribute({ layer:9 });
+      }
     }
     function load() {
       const item = items[index];
@@ -71,11 +97,13 @@
     document.getElementById("check").addEventListener("click", () => {
       const item = items[index]; const origin = document.getElementById("origin").value; const shade = document.getElementById("shade").value;
       if (!origin || !shade) { setFeedback("Choose both the origin result and shading direction.", "hint"); return; }
-      const correct = origin === item.origin && shade === item.shade;
-      setFeedback(`${correct ? "Correct." : "Not quite."} The origin is ${item.origin}; shade ${item.shade}.`, correct ? "good" : "bad");
+      const correctOrigin = originStatus(item);
+      const correctShade = shadeDirection(item);
+      const correct = origin === correctOrigin && shade === correctShade;
+      setFeedback(`${correct ? "Correct." : "Not quite."} The origin is ${correctOrigin}; shade ${correctShade}.`, correct ? "good" : "bad");
       draw(correct);
     });
-    document.getElementById("show").addEventListener("click", () => { const item = items[index]; setFeedback(`For ${item.text}, the origin is ${item.origin}; shade ${item.shade}.`, "hint"); draw(true); });
+    document.getElementById("show").addEventListener("click", () => { const item = items[index]; setFeedback(`For ${item.text}, the origin is ${originStatus(item)}; shade ${shadeDirection(item)}.`, "hint"); draw(true); });
     document.getElementById("next").addEventListener("click", next);
     document.getElementById("nextTop").addEventListener("click", next);
     if (window.JXG) load(); else setFeedback("This tool needs JSXGraph to load from the CDN.", "bad");
