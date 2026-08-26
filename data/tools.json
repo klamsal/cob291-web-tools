@@ -43,8 +43,8 @@
     "id": "word-problem-formulation",
     "title": "Word Problem Formulation",
     "path": "tools/word-problem-formulation/",
-    "status": "ready",
+    "status": "needs-work",
     "topic": "Formulation",
-    "summary": "Translate business scenarios into equations and solve with Nerdamer."
+    "summary": "Draft practice for translating business scenarios into equations. This tool is still being refined."
   }
 ]
